@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Switch displays on or off, but keep the laptop panel dark while its lid is closed.
+# A logind sleep block lets the lid close without a suspend, so Hyprland must
+# turn the panel off itself, and an idle resume must not light it again.
+# Usage: screen-power on|off|lid-close|lid-open
+
+readonly LAPTOP_PANEL="eDP-1"
+readonly LID_STATE_FILES=(/proc/acpi/button/lid/*/state)
+readonly LID_CLOSED="closed"
+
+dpms() {
+  local action="$1" monitor="${2:-}"
+  local target=""
+  [[ -n "$monitor" ]] && target=", monitor = \"$monitor\""
+  hyprctl dispatch "hl.dsp.dpms({action = \"$action\"$target})" >/dev/null
+}
+
+lid_closed() {
+  grep -qs "$LID_CLOSED" "${LID_STATE_FILES[@]}"
+}
+
+case "${1:-}" in
+  on)
+    dpms on
+    lid_closed && dpms off "$LAPTOP_PANEL"
+    ;;
+  off) dpms off ;;
+  lid-close) dpms off "$LAPTOP_PANEL" ;;
+  lid-open) dpms on "$LAPTOP_PANEL" ;;
+  *) echo "usage: ${0##*/} on|off|lid-close|lid-open" >&2; exit 1 ;;
+esac

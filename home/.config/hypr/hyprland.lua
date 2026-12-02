@@ -235,6 +235,11 @@ hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tr
 hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
 
+-- Lid: turn the laptop panel off on close, so a blocked suspend does not leave it lit
+local LID_SWITCH = "Lid Switch"
+hl.bind("switch:on:" .. LID_SWITCH,  hl.dsp.exec_cmd(scripts .. "/screen-power lid-close"), { locked = true })
+hl.bind("switch:off:" .. LID_SWITCH, hl.dsp.exec_cmd(scripts .. "/screen-power lid-open"),  { locked = true })
+
 -- Screenshots
 hl.bind("Print",                           hl.dsp.exec_cmd("hyprshot -m output"))
 hl.bind("SHIFT + Print",                   hl.dsp.exec_cmd("hyprshot -m region"))
