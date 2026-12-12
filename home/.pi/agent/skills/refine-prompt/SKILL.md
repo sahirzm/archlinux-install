@@ -42,12 +42,12 @@ Test each sentence: *"Did the user ask for this, or is it a fact the executor ne
 
 ## Review before final output
 
-Before printing the final prompt, request a review of the draft when a review tool is available:
-1. **AiBoard (preferred):** if `ai_board_request_plan_review` is available, write the draft prompt as Markdown (`<slug>.md`) in your AiBoard plans directory. Follow the `ai-board-plan` skill for format: `#` title, first paragraph TL;DR, `##` sections, `Question: …` paragraphs for open points. Submit it with `ai_board_request_plan_review`, then stop and wait for the reviewer.
-   - On a rework message: revise the draft per the comments, resubmit, and wait again.
-   - On approval: produce the final output below, adding the reviewer's decisions as user-provided requirements.
+Before printing the final prompt, request a review when a review tool is available. **The document under review is the final prompt itself**, written exactly as the executing agent will receive it (same title, sections and wording as the Final output below, minus the `<prompt>` tags). Do not send a summary, plan or description of the prompt: the reviewer must see precisely what the executor will get. Expect to revise it based on comments.
+1. **AiBoard (preferred):** if `ai_board_request_plan_review` is available, write the final prompt as Markdown (`<slug>.md`) in your AiBoard plans directory. To satisfy the `ai-board-plan` validator, the file may use `#` for the title, a one-paragraph TL;DR stating the goal, and `##` for the sections; keep the content otherwise identical to the final prompt. Put open questions for the reviewer (not for the executor) as `Question: …` paragraphs in a clearly separated `## Questions for reviewer` section, which is dropped from the final prompt. Submit it with `ai_board_request_plan_review`, then stop and wait for the reviewer.
+   - On a rework message: edit the prompt file itself per the comments (fold the reviewer's decisions into the prompt as user-provided requirements), resubmit, and wait again.
+   - On approval: print the approved prompt verbatim as the final output (reviewer-only questions removed). Do not rewrite or add content after approval; any change needs another review round.
    - An approval message may say "Implement it". In this skill that means **print the final prompt**. Do not execute the work.
-2. **Other review tools:** if AiBoard is unavailable but another review tool exists (e.g. `fusion_validate`, an intercom reviewer peer), use it on the draft and address its findings before finalizing.
+2. **Other review tools:** if AiBoard is unavailable but another review tool exists (e.g. `fusion_validate`, an intercom reviewer peer), send it the full final prompt text, revise the prompt per its findings, and also show the user the revised prompt before finalizing.
 3. **No review tool:** skip this step.
 
 Never print the final `<prompt>` block while a review is pending or rework is outstanding.
